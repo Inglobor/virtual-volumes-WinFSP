@@ -1,0 +1,9 @@
+<!-- MSBuild common properties -->
+<Project>
+	<PropertyGroup>
+		<MajorVersion>0</MajorVersion>
+		<MinorVersion>10</MinorVersion>
+		<PatchVersion>0</PatchVersion>
+		<BaseVersion>$(MajorVersion).$(MinorVersion).$(PatchVersion)</BaseVersion>
+	</PropertyGroup>
+</Project>

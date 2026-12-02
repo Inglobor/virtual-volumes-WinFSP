@@ -1,0 +1,50 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Allow for dynamic loading for dependency load purposes -->
+		<EnableDynamicLoading>true</EnableDynamicLoading>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" ExcludeAssets="runtime" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\WW.VV.Adapters.WinFSP.Common\WW.VV.Adapters.WinFSP.Common.csproj" PrivateAssets="All" HasRuntimeOutput="true" />
+		<ProjectReference Include="..\WW.VV.Adapters.WinFSP\WW.VV.Adapters.WinFSP.csproj" PrivateAssets="All" HasRuntimeOutput="true" />
+	</ItemGroup>
+
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+		<Exec Command="xcopy /YIR $(TargetDir)* $(SolutionDir)Artifacts\Server\Plugins\Adapters\WW.VV.Adapters.WinFSP\ " Condition="('$(SolutionDir)' != '') AND ('$(SolutionDir)' != '*Undefined*')" />
+	</Target>
+
+	<PropertyGroup>
+		<PackageId>VirtualVolumes.Adapters.WinFSP</PackageId>
+		<Version>$(Version)</Version>
+		<Authors>Inglobor</Authors>
+		<Description>VV WinFSP adapter for direct consumption</Description>
+		<PackageTags>test;infrastructure;winfsp</PackageTags>
+
+		<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+
+		<!--<PackageReadmeFile>README.md</PackageReadmeFile>-->
+	</PropertyGroup>
+
+	<!-- RECOGNITION & LINCENSING FILES -->
+	<ItemGroup>
+		<!--<None Include="README.md" Pack="true" PackagePath="\" />-->
+		<!--<None Include="LICENSE.txt" Pack="true" PackagePath="\" />
+		<None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" />-->
+	</ItemGroup>
+
+	<PropertyGroup>
+		<AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
+
+		<TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);AddProjectReferenceToPackage</TargetsForTfmSpecificBuildOutput>
+	</PropertyGroup>
+
+	<!-- Target to add referenced content -->
+	<Target Name="AddProjectReferenceToPackage" DependsOnTargets="ResolveReferences">
+		<ItemGroup>
+			<BuildOutputInPackage Include="@(ReferenceCopyLocalPaths-&gt;WithMetadataValue('ReferenceSourceTarget', 'ProjectReference'))" />
+		</ItemGroup>
+	</Target>
+</Project>

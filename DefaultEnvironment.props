@@ -1,0 +1,8 @@
+<!-- MSBuild common properties -->
+<Project>
+	<PropertyGroup>
+		<LocalServerSymbolStore>$(MSBuildThisFileDirectory)\Symbols\MS</LocalServerSymbolStore>
+		<LocalServerPublishRoot>$(MSBuildThisFileDirectory)\Publish\Server</LocalServerPublishRoot>
+		<LocalMachinePublishRoot>$(MSBuildThisFileDirectory)\Publish\Machine</LocalMachinePublishRoot>
+	</PropertyGroup>
+</Project>

@@ -1,0 +1,18 @@
+<!-- MSBuild scripts for package creation & deployment -->
+<Project DefaultTarget="Default">
+	<PropertyGroup>
+		<BuildConfiguration>Debug</BuildConfiguration>
+
+		<TargetProjectFolder>$(MSBuildThisFileDirectory)..\</TargetProjectFolder>
+		<TargetProjectFolder>$([MSBuild]::NormalizePath($(TargetProjectFolder)))</TargetProjectFolder>
+		<TargetProject>$(TargetProjectFolder)WW.VV.Adapters.WinFSP.csproj</TargetProject>
+
+		<SolutionFolder>$(MSBuildThisFileDirectory)..\..\..\</SolutionFolder>
+		<SolutionFolder>$([MSBuild]::NormalizePath($(SolutionFolder)))</SolutionFolder>
+
+		<PackageName>VirtualVolumes.Adapters.WinFSP</PackageName>
+		<PackageType>App</PackageType>
+	</PropertyGroup>
+	
+	<Import Project="$(SolutionFolder)Packages.targets"/>
+</Project>

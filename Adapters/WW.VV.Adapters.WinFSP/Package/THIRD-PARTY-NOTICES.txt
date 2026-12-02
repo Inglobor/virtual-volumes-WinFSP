@@ -1,0 +1,10 @@
+Third-Party Software Notices
+
+This package does not redistribute WinFSP binaries, but dynamically loads and
+interoperates with a system-installed instance of WinFSP at runtime.
+
+- WinFSP (Windows File System Proxy)
+  Copyright (c) Bill Zissimopoulos
+  License: GPLv3 with the WinFSP FOSS License Exception
+  (which permits linking/interoperation with Apache-2.0 licensed software)
+  Project URL: https://github.com/winfsp/winfsp

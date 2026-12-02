@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Allow for dynamic loading for dependency load purposes -->
+		<EnableDynamicLoading>true</EnableDynamicLoading>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\WW.VV.Adapters.WinFSP.Common\WW.VV.Adapters.WinFSP.Common.csproj" />
+	</ItemGroup>
+</Project>

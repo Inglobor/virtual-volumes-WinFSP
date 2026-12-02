@@ -1,0 +1,9 @@
+<Project>
+	<Import Project="Packages.targets"/>
+
+	<Target Name="BeforeBuild" BeforeTargets="Build" DependsOnTargets="ReadVersion">
+		<PropertyGroup>
+			<Version>$(BaseVersion).$(NumericVersion)</Version>
+		</PropertyGroup>
+	</Target>
+</Project>

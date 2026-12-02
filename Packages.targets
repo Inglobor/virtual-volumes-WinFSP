@@ -1,0 +1,176 @@
+<!-- MSBuild scripts for package creation & deployment -->
+<Project DefaultTarget="Default">
+	<Import Project="Common.props"/>
+	<Import Project="DefaultEnvironment.props"/>
+	<Import Project="..\Environment.props" Condition="Exists('..\Environment.props')"/>
+
+	<PropertyGroup>
+		<EffectiveBuildConfiguration>Debug</EffectiveBuildConfiguration>
+		<EffectiveBuildConfiguration Condition="'$(BuildConfiguration)' != ''">$(BuildConfiguration)</EffectiveBuildConfiguration>
+
+		<EffectiveBuildBeforePack>true</EffectiveBuildBeforePack>
+		<EffectiveBuildBeforePack Condition="'$(BuildBeforePack)' != 'true'">false</EffectiveBuildBeforePack>
+
+		<ContentRootPath>bin\$(EffectiveBuildConfiguration)\</ContentRootPath>
+	
+		<!-- <PublishTarget>LocalServer</PublishTarget> -->
+		<EffectivePublishTarget>LocalServer</EffectivePublishTarget>
+		<EffectivePublishTarget Condition="'$(PublishTarget)' != ''">$(PublishTarget)</EffectivePublishTarget>
+
+		<PublishRootPath Condition="'$(EffectivePublishTarget)' == 'LocalMachine'">$(LocalMachinePublishRoot)</PublishRootPath>
+		<PublishRootPath Condition="'$(EffectivePublishTarget)' == 'LocalServer'">$(LocalServerPublishRoot)</PublishRootPath>
+
+		<SolutionFolder>$(MSBuildThisFileDirectory)</SolutionFolder>
+	</PropertyGroup>
+
+	<!-- Default targets -->
+	<PropertyGroup>
+		<DefaultTargetDependencies Condition="'$(PackageType)' == 'App'">PrintAppPackageHelp</DefaultTargetDependencies>
+		<DefaultTargetDependencies Condition="'$(PackageType)' == 'NuGet'">PrintNuGetPackageHelp</DefaultTargetDependencies>
+	</PropertyGroup>
+
+	<Target Name="PrintAppPackageHelp">
+		<Message Text="Parameters (/p:):"/>
+		<Message Text="  'BuildConfiguration': Project configuration to build. Default = 'Debug'"/>
+		<Message Text="  'PublishTarget': NuGet store to publish to. Options: 'LocalMachine', 'LocalServer'. Default = 'LocalServer'"/>
+		<Message Text="  'BuildBeforePack': Whether to build code before packaging. Options: 'true', 'false'. Default = 'true'"/>
+		<Message Text="Targets (/t:):"/>
+		<Message Text="  'PublishPackage': Creates and publishes package"/>
+	</Target>
+
+	<Target Name="PrintNuGetPackageHelp">
+		<Message Text="Parameters (/p:):"/>
+		<Message Text="  'BuildConfiguration': Project configuration to build. Default = 'Debug'"/>
+		<Message Text="  'PublishTarget': NuGet store to publish to. Options: 'LocalMachine', 'LocalServer'. Default = 'LocalServer'"/>
+		<Message Text="  'BuildBeforePack': Whether to build code before packaging. Options: 'true', 'false'. Default = 'true'"/>
+		<Message Text="Targets (/t:):"/>
+		<Message Text="  'IncrementVersion': Increments version for the packages"/>
+		<Message Text="  'CreatePackages': Creates packages using current version"/>
+		<Message Text="  'PublishPackages': Creates and publishes packages using current version"/>
+	</Target>
+	
+	<Target Name="Default" DependsOnTargets="$(DefaultTargetDependencies)"/>
+
+	<!-- CreatePackage targets -->
+	<PropertyGroup>
+		<CreatePackageTargetDependencies Condition="'$(PackageType)' == 'App'">CreateAppPackage</CreatePackageTargetDependencies>
+		<CreatePackageTargetDependencies Condition="'$(PackageType)' == 'NuGet'">CreateNuGetPackage</CreatePackageTargetDependencies>
+	</PropertyGroup>
+		
+	<Target Name="CreateAppPackage" DependsOnTargets="$(PackagePrivateDependencies)">
+		<PropertyGroup>
+			<LocalPublishPath>$(TargetProjectFolder)Publish\$(EffectiveBuildConfiguration)\</LocalPublishPath>
+		</PropertyGroup>
+
+		<Message Text="Solution folder: '$(SolutionFolder)'"/>
+		<Message Text="Building package using configuration '$(EffectiveBuildConfiguration)' ($(LocalPublishPath))"/>
+
+		<Exec Command="cmd /C rd /s /q $(TargetProjectFolder)Publish\$(EffectiveBuildConfiguration)" IgnoreExitCode="true"/>
+		<Exec Command="dotnet publish $(TargetProject) -c $(EffectiveBuildConfiguration) --output $(LocalPublishPath)"/>
+	</Target>
+
+	<Target Name="CreateNuGetPackage" DependsOnTargets="ReadVersion">
+		<PropertyGroup>
+			<SpecTemplate>$([System.IO.File]::ReadAllText("Package.nuspec.template"))</SpecTemplate>
+			<SpecInstance>$(SpecTemplate)</SpecInstance>
+			<SpecInstance>$(SpecInstance.Replace(`##VERSION##`, $(Version)))</SpecInstance>
+			<SpecInstance>$(SpecInstance.Replace(`##ContentRoot##`, $(ContentRootPath)))</SpecInstance>
+		</PropertyGroup>
+
+		<Message Text="Building package using version '$(Version)' and configuration '$(EffectiveBuildConfiguration)' ($(ContentRootPath))"/>
+
+		<WriteLinesToFile File="$(TargetProjectFolder)bin\$(EffectiveBuildConfiguration)\Package.nuspec" Lines="$(SpecInstance)" Overwrite="true"/>
+		
+		<Exec Command="dotnet build $(TargetProject) -c $(EffectiveBuildConfiguration)" Condition="'$(EffectiveBuildBeforePack)' == 'true'"/>
+		<Exec Command="dotnet pack $(TargetProject)  -c $(EffectiveBuildConfiguration) --no-build --no-restore -p:NuspecFile=$(TargetProjectFolder)bin\$(EffectiveBuildConfiguration)\Package.nuspec -p:NuspecBasePath=&quot;.\&quot;"/>
+	</Target>
+
+	<Target Name="CreatePackage" DependsOnTargets="$(CreatePackageTargetDependencies)"/>
+	
+	<!-- Publish targets -->
+	<PropertyGroup>
+		<PublishPackageTargetDependencies Condition="'$(PackageType)' == 'App'">PublishAppPackage</PublishPackageTargetDependencies>
+		<PublishPackageTargetDependencies Condition="'$(PackageType)' == 'NuGet'">PublishNuGetPackage</PublishPackageTargetDependencies>
+	</PropertyGroup>
+		
+	<Target Name="PublishAppPackage" DependsOnTargets="ReadVersion;CreateAppPackage">
+		<PropertyGroup>
+			<PublishPath>$(PublishRootPath)Publish\packages\</PublishPath>
+		
+			<PublishTargetLatestPath>$(PublishPath)$(PackageName)\current</PublishTargetLatestPath>
+			<PublishTargetVersionPath>$(PublishPath)$(PackageName)\$(Version)</PublishTargetVersionPath>
+		</PropertyGroup>
+
+		<Message Text="Publishing package using version '$(Version)' (@(RawVersion)) and configuration '$(EffectiveBuildConfiguration)' to '$(EffectivePublishTarget)'"/>
+
+		<Exec Command="cmd /C rd /s /q $(PublishTargetLatestPath)" IgnoreExitCode="true"/>
+		<Exec Command="cmd /C rd /s /q $(PublishTargetVersionPath)" IgnoreExitCode="true"/>
+		
+		<Exec Command="xcopy /E /I $(LocalPublishPath) $(PublishTargetLatestPath)"/>
+		<Exec Command="xcopy /E /I $(LocalPublishPath) $(PublishTargetVersionPath)"/>
+	</Target>
+
+	<Target Name="PublishNuGetPackage" DependsOnTargets="ReadVersion;CreateNuGetPackage">
+		<PropertyGroup>
+			<PublishSuffix Condition="'$(EffectivePublishTarget)' == 'LocalMachine'">Packages\</PublishSuffix>
+			<PublishSuffix Condition="'$(EffectivePublishTarget)' == 'LocalServer'">nuget\packages\</PublishSuffix>
+
+			<PublishTargetPath>$(PublishRootPath)$(PublishSuffix)</PublishTargetPath>
+		</PropertyGroup>
+
+		<Message Text="Publishing package using version '$(Version)' (@(RawVersion)) and configuration '$(EffectiveBuildConfiguration)' to '$(EffectivePublishTarget)'"/>
+
+		<Exec Command="dotnet nuget push $(TargetProjectFolder)bin\$(EffectiveBuildConfiguration)\$(PackageNameRoot).$(Version).nupkg --source $(PublishTargetPath) --skip-duplicate"/>
+	</Target>
+
+	<Target Name="PublishPackage" DependsOnTargets="$(PublishPackageTargetDependencies)"/>
+	
+	<!-- Version targets -->
+	<PropertyGroup>
+		<VersionFilePath>$(MSBuildThisFileDirectory)\MSBuild\build.version</VersionFilePath>
+		<NumericVersion>$([System.IO.File]::ReadAllText('$(VersionFilePath)').TrimEnd())</NumericVersion>
+		<Version>$(BaseVersion)-$(NumericVersion)</Version>
+	</PropertyGroup>
+	
+	<Target Name="ReadVersion">
+		<Message Text="Read version from properties: raw version is '$(NumericVersion)', final version is '$(Version)'"/>
+	</Target>
+
+	<!-- Increments stored version counter -->
+	<Target Name="IncrementVersion" DependsOnTargets="ReadVersion">
+		<PropertyGroup>
+			<OriginalVersion>$(NumericVersion)</OriginalVersion>
+			<NewVersion>$([MSBuild]::Add($(OriginalVersion), 1))</NewVersion>
+		</PropertyGroup>
+
+		<Message Text="Raising version number from $(OriginalVersion) to $(NewVersion)"/>
+
+		<WriteLinesToFile File="$(VersionFilePath)" Lines="$(NewVersion)" Overwrite="true"/>
+	</Target>
+
+	<!-- Symbol targets -->
+	<PropertyGroup>
+		<UploadSymbolsTargetDependencies>UploadApiSymbols</UploadSymbolsTargetDependencies>
+		<UploadSymbolsTargetDependencies Condition="'$(PackageType)' == 'App'">UploadAppPackageSymbols</UploadSymbolsTargetDependencies>
+		<UploadSymbolsTargetDependencies Condition="'$(PackageType)' == 'NuGet'">UploadNuGetPackageSymbols</UploadSymbolsTargetDependencies>
+	</PropertyGroup>
+
+	<Target Name="UploadModuleSymbols" DependsOnTargets="ReadVersion">
+		<PropertyGroup>
+			<SymStorePath>$(SolutionFolder)..\..\..\..\bin\SymStore\symstore.exe</SymStorePath>
+		</PropertyGroup>
+
+		<Exec Command="$(SymStorePath) add /f $(TargetProjectFolder)bin\$(EffectiveBuildConfiguration)\* /r /s $(LocalServerSymbolStore) /compress /t &quot;VV-$(Version)&quot;"/>
+	</Target>
+
+	<Target Name="UploadAppPackageSymbols" DependsOnTargets="UploadModuleSymbols"/>
+	<Target Name="UploadNuGetPackageSymbols" DependsOnTargets="UploadModuleSymbols"/>
+
+	<Target Name="UploadApiSymbols">
+		<MSBuild Projects="$(MSBuildThisFileDirectory)\APIs\Api.Common\Package\Package.proj" Targets="UploadSymbols" Properties="BuildConfiguration=$(EffectiveBuildConfiguration);BuildBeforePack=false"/>
+		<MSBuild Projects="$(MSBuildThisFileDirectory)\APIs\Api.InProc\Package\Package.proj" Targets="UploadSymbols" Properties="BuildConfiguration=$(EffectiveBuildConfiguration);BuildBeforePack=false"/>
+		<MSBuild Projects="$(MSBuildThisFileDirectory)\APIs\Api.Server\Package\Package.proj" Targets="UploadSymbols" Properties="BuildConfiguration=$(EffectiveBuildConfiguration);BuildBeforePack=false"/>
+	</Target>
+
+	<Target Name="UploadSymbols" DependsOnTargets="$(UploadSymbolsTargetDependencies)"/>
+</Project>
