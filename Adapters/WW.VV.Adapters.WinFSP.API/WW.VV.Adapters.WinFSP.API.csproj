@@ -7,4 +7,37 @@
 	<ItemGroup>
 		<ProjectReference Include="..\WW.VV.Adapters.WinFSP.Common\WW.VV.Adapters.WinFSP.Common.csproj" />
 	</ItemGroup>
+	
+	<!-- NuGet package -->
+	<PropertyGroup>
+		<PackageId>VirtualVolumes.Adapters.WinFSP.API</PackageId>
+		<Version>$(Version)</Version>
+		<Authors>Inglobor</Authors>
+		<Description>VV mount API extensions for WinFSP adapter</Description>
+		<PackageTags>client;winfsp</PackageTags>
+
+		<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+		<!--<Copyright>$(BaseCopyright)</Copyright>-->
+		<Copyright>Copyright 2022-2026 Inglobor</Copyright>
+
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+	</PropertyGroup>
+
+	<!-- RECOGNITION & LINCENSING FILES -->
+	<ItemGroup>
+		<None Include="Package/README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+	<PropertyGroup>
+		<AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
+
+		<TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);AddProjectReferenceToPackage</TargetsForTfmSpecificBuildOutput>
+	</PropertyGroup>
+
+	<!-- Target to add referenced content -->
+	<Target Name="AddProjectReferenceToPackage" DependsOnTargets="ResolveReferences">
+		<ItemGroup>
+			<BuildOutputInPackage Include="@(ReferenceCopyLocalPaths-&gt;WithMetadataValue('ReferenceSourceTarget', 'ProjectReference'))" />
+		</ItemGroup>
+	</Target>
 </Project>
