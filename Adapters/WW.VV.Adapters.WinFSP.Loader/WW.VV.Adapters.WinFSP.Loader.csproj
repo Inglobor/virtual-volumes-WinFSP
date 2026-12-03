@@ -24,15 +24,16 @@
 		<PackageTags>test;infrastructure;winfsp</PackageTags>
 
 		<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+		<!--<Copyright>$(BaseCopyright)</Copyright>-->
+		<Copyright>Copyright 2022-2026 Inglobor</Copyright>
 
-		<!--<PackageReadmeFile>README.md</PackageReadmeFile>-->
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 	</PropertyGroup>
 
 	<!-- RECOGNITION & LINCENSING FILES -->
 	<ItemGroup>
-		<!--<None Include="README.md" Pack="true" PackagePath="\" />-->
-		<!--<None Include="LICENSE.txt" Pack="true" PackagePath="\" />
-		<None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" />-->
+		<None Include="Package/README.md" Pack="true" PackagePath="\" />
+		<None Include="Package/THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" />
 	</ItemGroup>
 
 	<PropertyGroup>

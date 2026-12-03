@@ -129,7 +129,7 @@
 	<PropertyGroup>
 		<VersionFilePath>$(MSBuildThisFileDirectory)\MSBuild\build.version</VersionFilePath>
 		<NumericVersion>$([System.IO.File]::ReadAllText('$(VersionFilePath)').TrimEnd())</NumericVersion>
-		<Version>$(BaseVersion)-$(NumericVersion)</Version>
+		<Version>$(BaseVersion)-beta.$(NumericVersion)</Version>
 	</PropertyGroup>
 	
 	<Target Name="ReadVersion">
